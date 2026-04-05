@@ -57,8 +57,13 @@
   - For reference, see the expected type signature of the callback function for `McpServer.registerTool()` in the MCP TypeScript SDK.
 
 - The MCP TypeScript SDK will also pass a `ctx` argument of type `ServerContext` to the callback function returned by the `bashModeTool()`.  (Note: that is different than the other `ctx` argument of type `CommandContext` from `just-bash`!)  `ServerContext.mcpReq.signal` is an `AbortSignal` instance controlled by the MCP TypeScript SDK.  The callback function should forward it to `Bash.exec()` so that `just-bash` can respect the signal.
-  - IMPLEMENTATION NOTE: `ServerContext` is difficult to mock for tests.  Therefore, let's define a type like `{ mcpReq: { signal:
-  AbortSignal } }` and use that type in the callback function signature so that we don't have to mock `ServerContext` in our unit tests.  We just need to ensure that `ServerContext` always satisfies that type in order to catch any breaking changes from the upstream MCP TypeScript SDK.
+  - IMPLEMENTATION NOTE: `ServerContext` is difficult to mock for tests.  Therefore, let's define a type like `{ mcpReq: { signal: AbortSignal } }` and use that type in the callback function signature so that we don't have to mock `ServerContext` in our unit tests.  We just need to ensure that `ServerContext` always satisfies that type in order to catch any breaking changes from the upstream MCP TypeScript SDK.  Something like:
+
+    ```typescript
+    type AssertExtends<T, _U extends T> = never;
+    type NarrowServerContext = { mcpReq: { signal: AbortSignal } };
+    type _ServerContextCheck = AssertExtends<NarrowServerContext, ServerContext>;
+    ```
 
 - In order to provide nicer DX, `mcp-bash-mode` allows command `execute` functions to return either a string or an `ExecResult` (defined by `just-bash`).  `mcp-bash-mode` does so by creating a wrapper function for each `execute` function.  The wrapper function always returns an `ExecResult`.  If an `execute` function returns a string, the wrapper function creates an `ExecResult` using the string as `stdout`.
 
@@ -69,3 +74,4 @@
   - Oxc toolchain (e.g., oxlint for linting, oxfmt for formatting) [NOTE: Oxc toolchain is maintained by the makers of Vitest]
   - latest release of `just-bash` (must check!)
   - MCP TypeScript v2 from `main` branch of https://github.com/modelcontextprotocol/typescript-sdk (but switch to npm package upon release)
+  - NOTE: as of this writing, both `just-bash` and `@modelcontextprotocol/server` have broken type declarations in their published packages.  The TypeScript config should use `skipLibCheck: true` to work around this until the upstream packages are fixed.
