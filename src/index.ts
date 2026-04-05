@@ -1,18 +1,10 @@
-import { z } from "zod";
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import type { CommandContext, ExecResult } from "just-bash";
 import { Bash, defineCommand } from "just-bash";
-import type { ExecResult, CommandContext } from "just-bash";
-import type { ServerContext, CallToolResult } from "@modelcontextprotocol/server";
+import { z } from "zod";
 
 // Re-export for consumer convenience
-export type { ExecResult, CommandContext } from "just-bash";
-
-// --- Compile-time check: NarrowServerContext must be satisfiable by ServerContext ---
-type AssertExtends<T, _U extends T> = never;
-type NarrowServerContext = { mcpReq: { signal: AbortSignal } };
-type _ServerContextCheck = AssertExtends<NarrowServerContext, ServerContext>;
-
-// Suppress unused-type warnings
-void (undefined as unknown as _ServerContextCheck);
+export type { CommandContext, ExecResult } from "just-bash";
 
 // --- Public types ---
 
@@ -70,7 +62,7 @@ type ToolConfig = {
 
 type ToolCallback = (
   args: { command: string },
-  ctx: NarrowServerContext,
+  ctx: { mcpReq: { signal: AbortSignal } },
 ) => Promise<CallToolResult>;
 
 export function bashModeTool(
@@ -99,4 +91,10 @@ export function bashModeTool(
   };
 
   return [config, callback];
+}
+
+// Compile-time check: bashModeTool() must be spreadable into registerTool()
+if (false satisfies boolean) {
+  const _server = null! as McpServer;
+  _server.registerTool("exec_bash", ...bashModeTool());
 }

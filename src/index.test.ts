@@ -1,7 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { bashModeTool } from "./index.js";
+import { describe, expect, it } from "vitest";
 import type { ExecResult } from "./index.js";
-import type { ServerContext, CallToolResult } from "@modelcontextprotocol/server";
+import { bashModeTool } from "./index.js";
 
 function makeCtx(signal?: AbortSignal): { mcpReq: { signal: AbortSignal } } {
   return { mcpReq: { signal: signal ?? new AbortController().signal } };
@@ -194,25 +193,5 @@ describe("bashModeTool", () => {
     const narrowCtx = { mcpReq: { signal: new AbortController().signal } };
     const result = await callback({ command: "echo works" }, narrowCtx);
     expect(result.content).toEqual([{ type: "text", text: "works\n" }]);
-  });
-
-  it("tuple type is assignable to registerTool args (compile-time check)", () => {
-    // This test validates at compile time that the tuple returned by bashModeTool()
-    // is compatible with McpServer.registerTool(name, config, callback).
-    // We verify structural compatibility by assigning to the expected parameter types.
-    const [config, callback] = bashModeTool();
-
-    // Config must have description and inputSchema
-    const _configCheck: { description: string; inputSchema: unknown } = config;
-
-    // Callback must accept ({ command: string }, ServerContext) and return Promise<CallToolResult>
-    const _cbCheck: (
-      args: { command: string },
-      ctx: ServerContext,
-    ) => Promise<CallToolResult> = callback;
-
-    // If the above assignments compile, the types are compatible
-    expect(_configCheck).toBeDefined();
-    expect(_cbCheck).toBeDefined();
   });
 });
