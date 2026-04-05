@@ -42,12 +42,14 @@
 - The tool definition object returned by the `bashModeTool()` function includes a `description` field to instruct the LLM.  The description is generated / managed by `mcp-bash-mode`, but (as an escape-hatch) can be entirely replaced by passing a `description` option to `bashModeTool()`.  By default, the description would be something like:
 
     ```markdown
-    Execute the input string in an ephemeral Bash interpreter. In addition to standard Bash commands (such as `grep`) and utilities (such as `jq`), the following commands are available:
+    Execute the command string in an ephemeral Bash interpreter. In addition to standard Bash commands (such as `grep`) and utilities (such as `jq`), the following commands are available:
 
     - `my-command`: Use for foobar when bazqux is true and ...
 
     For more information about a particular command, run it with a `--help` flag.
     ```
+
+  - Edge case: if, for some reason, no commands are defined, the tool description should be just `Execute the command string in an ephemeral Bash interpreter.`.
 
 - The tool definition object returned by the `bashModeTool()` function also includes `inputSchema: z.object({ command: z.string() })` for the tool input schema.  The `command` string is a Bash command to run (including support for command pipelines, etc.).
 
