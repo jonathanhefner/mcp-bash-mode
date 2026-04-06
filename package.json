@@ -1,0 +1,33 @@
+{
+  "name": "mcp-bash-mode",
+  "version": "0.1.0",
+  "description": "MCP tool that exposes a Bash interpreter via the Model Context Protocol",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit -p tsconfig.check.json",
+    "test": "vitest run",
+    "lint": "oxlint src/",
+    "format": "oxfmt src/"
+  },
+  "dependencies": {
+    "just-bash": "^2.14.0",
+    "@modelcontextprotocol/server": "^2.0.0-alpha.2",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1",
+    "oxlint": "^1.58.0",
+    "oxfmt": "^0.43.0"
+  }
+}
